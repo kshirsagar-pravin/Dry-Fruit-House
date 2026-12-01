@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My Profile — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-5 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h4 fw-bold mb-0">My Profile</h1>
+                        <a th:href="@{/addresses}"
+                           class="btn btn-outline-dark btn-sm"
+                           sec:authorize="hasRole('CUSTOMER')">Manage Addresses</a>
+                    </div>
+
+                    <div class="row g-3 mb-4 p-3 bg-light rounded border">
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Role</span>
+                            <span class="badge bg-dark" th:text="${user.userRole}">CUSTOMER</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Account Status</span>
+                            <span class="badge"
+                                  th:classappend="${user.isActive} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${user.isActive} ? 'Active' : 'Inactive'">Active</span>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/profile}" th:object="${profileForm}" method="post">
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold">Email (Firebase Read-Only)</label>
+                            <input id="email" type="email" class="form-control bg-light"
+                                   th:value="${user.email}" readonly disabled>
+                            <div class="form-text">
+                                Email is managed by your Google / Firebase account and cannot be edited here.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">Full Name *</label>
+                            <input id="name" type="text" th:field="*{name}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:errors="*{name}">Error</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="phone" class="form-label fw-semibold">Phone Number (Optional)</label>
+                            <input id="phone" type="text" th:field="*{phone}" class="form-control"
+                                   placeholder="10-digit mobile number"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:errors="*{phone}">Error</div>
+                            <div class="form-text">Leave blank if you prefer not to save a phone number yet.</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning fw-semibold">Save Profile</button>
+                            <a th:href="@{/}" class="btn btn-outline-secondary">Back to Store</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

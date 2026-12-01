@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About Us &amp; Owner — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 dfh-has-bottom-nav">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 my-lg-5 flex-grow-1" style="max-width: 960px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">About DryFruitHouse</li>
+        </ol>
+    </nav>
+
+    <!-- About DryFruitHouse -->
+    <section class="dfh-info-card p-4 p-md-5 mb-4">
+        <span class="badge bg-warning-subtle text-dark border mb-2">About Us</span>
+        <h1 class="h2 dfh-section-title mb-3">About DryFruitHouse</h1>
+        <p class="text-muted mb-3">
+            DryFruitHouse is dedicated to bringing quality dry fruits, nuts, seeds, and delicious healthy snacks to customers.
+        </p>
+        <p class="text-muted mb-3">
+            Our goal is to make quality products accessible through a convenient and enjoyable online shopping experience.
+        </p>
+        <p class="text-muted mb-4">
+            We focus on product quality, customer satisfaction, and a simple, reliable shopping experience.
+        </p>
+
+        <div class="row g-3 small text-muted">
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-light border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-check2-circle text-success me-1"></i> Product Quality</div>
+                    Carefully presented dry fruits, nuts, seeds, and snacks across clearly listed pack weights.
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-light border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-bag-check text-warning me-1"></i> Convenient Shopping</div>
+                    Easy category browsing, clear pricing, and streamlined online checkout.
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-light border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-headset text-dark me-1"></i> Customer Support</div>
+                    Clear return, exchange, cancellation policies and direct customer assistance.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About the Owner -->
+    <section id="owner" class="dfh-info-card p-4 p-md-5">
+        <div class="row align-items-center g-4">
+            <div class="col-md-4 text-center text-md-start">
+                <div class="dfh-owner-frame mx-auto mx-md-0">
+                    <img id="ownerPhotoImg"
+                         th:src="${ownerImageUrl}"
+                         th:attr="data-fallback-src=${ownerFallbackImageUrl}"
+                         th:alt="${ownerName} + ' — Owner of DryFruitHouse'"
+                         class="dfh-owner-photo"
+                         loading="lazy"
+                         referrerpolicy="no-referrer"
+                         onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';this.src=this.dataset.fallbackSrc;}else{this.classList.add('d-none');document.getElementById('ownerPhotoFallback').classList.remove('d-none');}">
+                    <div id="ownerPhotoFallback" class="dfh-owner-fallback d-none">
+                        <div class="dfh-owner-monogram">PK</div>
+                        <div class="fw-bold" th:text="${ownerName}">Pravin Kshirsagar</div>
+                        <div class="small text-muted">Owner, DryFruitHouse</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <span class="badge bg-warning-subtle text-dark border mb-2">About the Owner</span>
+                <h2 class="h3 dfh-section-title mb-1" th:text="${ownerName}">Pravin Kshirsagar</h2>
+                <p class="small text-muted fw-semibold mb-3">Founder &amp; Owner, DryFruitHouse</p>
+
+                <blockquote class="mb-4 text-muted" style="line-height: 1.7;">
+                    &ldquo;Hello, I'm Pravin Kshirsagar, the owner of DryFruitHouse. I created DryFruitHouse with the vision of making quality dry fruits and delicious snacks easily accessible through a convenient online shopping experience. My focus is on providing customers with a simple shopping experience, quality products, and reliable service.&rdquo;
+                </blockquote>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/products}" class="btn btn-warning btn-sm fw-bold px-3">Browse Products</a>
+                    <a th:href="@{/contact}" class="btn btn-outline-dark btn-sm fw-semibold px-3">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

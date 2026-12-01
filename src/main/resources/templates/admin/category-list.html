@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Categories — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Manage Categories</h1>
+        <a th:href="@{/admin/categories/new}" class="btn btn-warning fw-semibold btn-sm text-nowrap">+ Add Category</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(categories)}" class="alert alert-light border text-muted">
+        No categories found. Create your first category to start adding products.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(categories)}" class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 dfh-admin-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 72px;">ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th class="text-center" style="width: 100px;">Products</th>
+                        <th class="text-center" style="width: 110px;">Status</th>
+                        <th class="text-end dfh-admin-actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cat : ${categories}">
+                        <td class="text-nowrap dfh-tabular" th:text="${cat.categoryId}">1</td>
+                        <td class="fw-semibold dfh-admin-col-name" th:text="${cat.categoryName}">Category</td>
+                        <td class="text-muted small dfh-admin-col-desc" th:text="${cat.description}">Description</td>
+                        <td class="text-center text-nowrap dfh-tabular" th:text="${productCounts[cat.categoryId]}">0</td>
+                        <td class="text-center text-nowrap">
+                            <span class="badge"
+                                  th:classappend="${cat.isActive} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${cat.isActive} ? 'Active' : 'Inactive'">Active</span>
+                        </td>
+                        <td class="text-end dfh-admin-actions-col">
+                            <div class="dfh-admin-actions">
+                                <a th:href="@{/admin/categories/edit/{id}(id=${cat.categoryId})}"
+                                   class="btn btn-sm btn-outline-dark">Edit</a>
+                                <form th:action="@{/admin/categories/delete/{id}(id=${cat.categoryId})}"
+                                      method="post"
+                                      onsubmit="return confirm('Delete this category?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

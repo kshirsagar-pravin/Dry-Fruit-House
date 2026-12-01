@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Contact Us — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 dfh-has-bottom-nav">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 my-lg-5 flex-grow-1" style="max-width: 960px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">Contact Us</li>
+        </ol>
+    </nav>
+
+    <div class="dfh-info-card p-4 p-md-5 mb-4">
+        <h1 class="h2 dfh-section-title mb-2">Contact Us</h1>
+        <p class="text-muted mb-4">
+            We are here to help with your DryFruitHouse shopping experience. Reach out to our customer support team using the contact details below.
+        </p>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 border bg-light h-100 d-flex align-items-start gap-3">
+                    <span class="dfh-info-icon"><i class="bi bi-envelope-fill"></i></span>
+                    <div>
+                        <div class="small text-muted fw-semibold text-uppercase">Customer Support Email</div>
+                        <a th:if="${!#strings.startsWith(contactEmail, '[')}"
+                           th:href="'mailto:' + ${contactEmail}"
+                           class="fw-bold text-dark text-decoration-none"
+                           th:text="${contactEmail}">email</a>
+                        <div th:if="${#strings.startsWith(contactEmail, '[')}"
+                             class="fw-bold text-dark"
+                             th:text="${contactEmail}">[ADD BUSINESS EMAIL]</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 border bg-light h-100 d-flex align-items-start gap-3">
+                    <span class="dfh-info-icon"><i class="bi bi-telephone-fill"></i></span>
+                    <div>
+                        <div class="small text-muted fw-semibold text-uppercase">Phone Number</div>
+                        <a th:if="${!#strings.startsWith(contactPhone, '[')}"
+                           th:href="'tel:' + ${contactPhone}"
+                           class="fw-bold text-dark text-decoration-none dfh-tabular"
+                           th:text="${contactPhone}">phone</a>
+                        <div th:if="${#strings.startsWith(contactPhone, '[')}"
+                             class="fw-bold text-dark"
+                             th:text="${contactPhone}">[ADD BUSINESS PHONE]</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 border bg-light h-100 d-flex align-items-start gap-3">
+                    <span class="dfh-info-icon"><i class="bi bi-geo-alt-fill"></i></span>
+                    <div>
+                        <div class="small text-muted fw-semibold text-uppercase">Business Address</div>
+                        <div class="fw-semibold text-dark" th:text="${contactAddress}">[ADD BUSINESS ADDRESS]</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 border bg-light h-100 d-flex align-items-start gap-3">
+                    <span class="dfh-info-icon"><i class="bi bi-clock-fill"></i></span>
+                    <div>
+                        <div class="small text-muted fw-semibold text-uppercase">Customer Support Hours</div>
+                        <div class="fw-semibold text-dark" th:text="${contactSupportHours}">[ADD SUPPORT HOURS]</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="h5 fw-bold mb-3">How We Can Assist You</h2>
+        <div class="row g-3 text-muted small">
+            <div class="col-sm-6">
+                <div class="p-3 rounded-3 border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-box-seam me-1 text-warning"></i> Order-Related Questions</div>
+                    Assistance with order confirmation, current status updates, and delivery details.
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="p-3 rounded-3 border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-credit-card me-1 text-warning"></i> Payment Issues</div>
+                    Help with pending payments, failed transactions, or refund status inquiries.
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="p-3 rounded-3 border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-exclamation-diamond me-1 text-warning"></i> Damaged or Incorrect Products</div>
+                    Report damaged, missing, or wrong items within 48 hours of delivery with photos or videos.
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="p-3 rounded-3 border h-100">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-arrow-repeat me-1 text-warning"></i> Return, Exchange &amp; Cancellation Queries</div>
+                    Guidance on eligibility and request review under our store policies.
+                </div>
+            </div>
+        </div>
+
+        <div class="p-3 rounded-3 bg-light border mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="small text-muted">
+                When contacting support, please include your <strong>Order ID</strong> and any relevant photos or videos so we can review your request faster.
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/orders}" sec:authorize="hasRole('CUSTOMER')" class="btn btn-dark btn-sm fw-semibold">My Orders</a>
+                <a th:href="@{/return-policy}" class="btn btn-outline-dark btn-sm fw-semibold">Return Policy</a>
+                <a th:href="@{/exchange-policy}" class="btn btn-outline-dark btn-sm fw-semibold">Exchange Policy</a>
+                <a th:href="@{/cancellation-policy}" class="btn btn-outline-dark btn-sm fw-semibold">Cancellation Policy</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

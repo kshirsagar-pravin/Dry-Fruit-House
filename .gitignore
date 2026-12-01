@@ -12,3 +12,19 @@ build/
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Secrets and Local Config
+.env
+application-local.properties
+*firebase-adminsdk*.json
+serviceAccountKey.json
+firebase-service-account.json
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse workspace metadata
+.metadata/
+
+# Firebase local environment
+firebase.env

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Exchange Policy — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 dfh-has-bottom-nav">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 my-lg-5 flex-grow-1" style="max-width: 920px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">Exchange Policy</li>
+        </ol>
+    </nav>
+
+    <div class="dfh-info-card p-4 p-md-5">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="dfh-info-icon"><i class="bi bi-arrow-left-right"></i></span>
+            <div>
+                <h1 class="h2 dfh-section-title mb-1">Exchange Policy</h1>
+                <p class="small text-muted mb-0">Eligibility and review process for replacements and exchanges.</p>
+            </div>
+        </div>
+
+        <p class="text-muted">
+            DryFruitHouse prioritizes delivering the correct products in good condition.
+        </p>
+
+        <hr class="my-4">
+
+        <h2 class="h5 fw-bold mb-3">When an Exchange or Replacement May Be Considered</h2>
+        <p class="text-muted small mb-2">An exchange or replacement may be considered if:</p>
+        <ul class="text-muted mb-4">
+            <li class="mb-1">The customer received an incorrect product.</li>
+            <li class="mb-1">The product arrived damaged.</li>
+            <li>The delivered product has a verified quality issue.</li>
+        </ul>
+
+        <h2 class="h5 fw-bold mb-3">Exchange Conditions</h2>
+        <ul class="text-muted mb-4">
+            <li class="mb-1">The issue must be reported within <strong>48 hours of delivery</strong>.</li>
+            <li class="mb-1">Customers must provide their <strong>Order ID</strong> and supporting photographs/videos.</li>
+            <li class="mb-1">The request must be reviewed and approved by DryFruitHouse.</li>
+            <li>Opened products are generally not eligible for exchange unless there is a verified product quality issue.</li>
+        </ul>
+
+        <h2 class="h5 fw-bold mb-3">Replacement Availability</h2>
+        <p class="text-muted">
+            If a replacement is unavailable, the customer may be offered an appropriate refund after review.
+        </p>
+
+        <div class="p-3 rounded-3 bg-light border d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+            <div class="small text-muted">
+                Ready to request an exchange or check eligibility?
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/contact}" class="btn btn-warning btn-sm fw-semibold">Contact Support</a>
+                <a th:href="@{/return-policy}" class="btn btn-outline-dark btn-sm fw-semibold">Return Policy</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

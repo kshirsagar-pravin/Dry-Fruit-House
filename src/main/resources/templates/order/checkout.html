@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checkout — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-0">Checkout</h1>
+            <p class="small text-muted mb-0">Select your delivery address and review your items before confirming.</p>
+        </div>
+        <a th:href="@{/cart}" class="btn btn-outline-dark btn-sm">Back to Cart</a>
+    </div>
+
+    <div th:if="${cart.hasStockWarnings}" class="alert alert-warning" role="alert">
+        <strong>Attention:</strong> One or more cart items have stock or availability issues. Please return to your cart to update quantities before confirming your order.
+    </div>
+
+    <form th:action="@{/checkout/confirm}" method="post">
+        <input type="hidden" name="checkoutToken" th:value="${checkoutToken}">
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold mb-0">1. Delivery Address</h2>
+                            <a th:href="@{/addresses/add}" class="btn btn-outline-dark btn-sm">+ Add New Address</a>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(addresses)}" class="alert alert-warning mb-0">
+                            <p class="mb-2">You do not have any saved delivery addresses yet. Add a delivery address to complete your order.</p>
+                            <a th:href="@{/addresses/add}" class="btn btn-warning btn-sm fw-semibold">Add Delivery Address</a>
+                        </div>
+
+                        <div th:if="${!#lists.isEmpty(addresses)}" class="row g-3">
+                            <div class="col-md-6" th:each="addr : ${addresses}">
+                                <label class="card h-100 border p-3 d-block" style="cursor: pointer;">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="addressId"
+                                                   th:id="${'addr-' + addr.addressId}"
+                                                   th:value="${addr.addressId}"
+                                                   th:checked="${selectedAddressId != null and selectedAddressId == addr.addressId}"
+                                                   required>
+                                            <span class="fw-bold" th:text="${addr.receiverName}">Receiver</span>
+                                        </div>
+                                        <span class="badge bg-dark" th:text="${addr.addressType}">HOME</span>
+                                    </div>
+                                    <div class="small text-muted mb-1">
+                                        Phone: <span th:text="${addr.phone}">9876543210</span>
+                                    </div>
+                                    <div class="small">
+                                        <span th:text="${addr.addressLine1}">Address Line 1</span><br>
+                                        <span th:if="${addr.addressLine2 != null and !addr.addressLine2.isEmpty()}">
+                                            <span th:text="${addr.addressLine2}">Address Line 2</span><br>
+                                        </span>
+                                        <span th:text="${addr.city}">City</span>,
+                                        <span th:text="${addr.state}">State</span> -
+                                        <strong th:text="${addr.postalCode}">411001</strong>,
+                                        <span th:text="${addr.country}">India</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-3">2. Review Order Items</h2>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Unit Price</th>
+                                        <th>Qty</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${cart.items}">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img th:if="${item.productImage != null}"
+                                                     th:src="${item.productImage}"
+                                                     th:alt="${item.productName}"
+                                                     class="admin-thumb-img">
+                                                <div>
+                                                    <div class="fw-semibold" th:text="${item.productName}">Product</div>
+                                                    <div class="small text-muted">
+                                                        Weight: <span th:text="${item.weight}">500</span> g
+                                                    </div>
+                                                    <div th:if="${item.stockWarning != null}"
+                                                         class="small text-danger fw-semibold mt-1"
+                                                         th:text="${item.stockWarning}">Warning</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            &#8377;<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">0.00</span>
+                                        </td>
+                                        <td th:text="${item.quantity}">1</td>
+                                        <td class="text-end fw-bold text-nowrap">
+                                            &#8377;<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Total Items</span>
+                            <strong th:text="${cart.totalQuantity}">0</strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fs-5 fw-bold">Total Amount</span>
+                            <span class="fs-4 fw-bold text-dark">
+                                &#8377;<span th:text="${#numbers.formatDecimal(cart.cartTotal, 1, 2)}">0.00</span>
+                            </span>
+                        </div>
+                        <p class="small text-muted mb-3">
+                            Prices are verified from our store catalog at order confirmation.
+                        </p>
+                        <button type="submit"
+                                class="btn btn-warning w-100 fw-semibold"
+                                th:disabled="${#lists.isEmpty(addresses) or cart.hasStockWarnings}">
+                            Confirm Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Address — DryFruitHouse' : 'Add Address — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-5 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h1 class="h4 fw-bold mb-4" th:text="${isEdit} ? 'Edit Address' : 'Add New Address'">Address Form</h1>
+
+                    <form th:action="${isEdit} ? @{/addresses/edit/{id}(id=${addressForm.addressId})} : @{/addresses/add}"
+                          th:object="${addressForm}"
+                          method="post">
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="addressType" class="form-label fw-semibold">Address Type *</label>
+                                <select id="addressType" th:field="*{addressType}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('addressType')} ? 'is-invalid' : ''">
+                                    <option th:each="type : ${addressTypes}"
+                                            th:value="${type}"
+                                            th:text="${type}">HOME</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{addressType}">Error</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="receiverName" class="form-label fw-semibold">Receiver Name *</label>
+                                <input id="receiverName" type="text" th:field="*{receiverName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('receiverName')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{receiverName}">Error</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="phone" class="form-label fw-semibold">Phone (10 digits) *</label>
+                                <input id="phone" type="text" th:field="*{phone}" class="form-control"
+                                       placeholder="9876543210"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{phone}">Error</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="addressLine1" class="form-label fw-semibold">Address Line 1 *</label>
+                                <input id="addressLine1" type="text" th:field="*{addressLine1}" class="form-control"
+                                       placeholder="House/Flat No., Building, Street"
+                                       th:classappend="${#fields.hasErrors('addressLine1')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{addressLine1}">Error</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="addressLine2" class="form-label fw-semibold">Address Line 2 (Optional)</label>
+                                <input id="addressLine2" type="text" th:field="*{addressLine2}" class="form-control"
+                                       placeholder="Area, Landmark"
+                                       th:classappend="${#fields.hasErrors('addressLine2')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{addressLine2}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="city" class="form-label fw-semibold">City *</label>
+                                <input id="city" type="text" th:field="*{city}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('city')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{city}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="state" class="form-label fw-semibold">State *</label>
+                                <input id="state" type="text" th:field="*{state}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('state')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{state}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="postalCode" class="form-label fw-semibold">Postal Code *</label>
+                                <input id="postalCode" type="text" th:field="*{postalCode}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('postalCode')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{postalCode}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="country" class="form-label fw-semibold">Country *</label>
+                                <input id="country" type="text" th:field="*{country}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('country')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:errors="*{country}">Error</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning fw-semibold">Save Address</button>
+                            <a th:href="@{/addresses}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

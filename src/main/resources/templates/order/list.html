@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Orders — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-0">My Orders</h1>
+            <p class="small text-muted mb-0">Track the status and details of your DryFruitHouse orders.</p>
+        </div>
+        <a th:href="@{/products}" class="btn btn-outline-dark btn-sm">Continue Shopping</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="alert alert-light border text-center py-5">
+        <h2 class="h5 fw-bold mb-2">No Orders Yet</h2>
+        <p class="text-muted mb-3">You have not placed any orders yet.</p>
+        <a th:href="@{/products}" class="btn btn-warning btn-sm fw-semibold">Browse Products</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(orders)}" class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Order Date</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="order : ${orders}">
+                        <td class="fw-bold" th:text="'#' + ${order.orderId}">#1</td>
+                        <td th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd MMM yyyy, hh:mm a') : '—'}">Date</td>
+                        <td>
+                            <span th:text="${order.distinctItemCount}">1</span> item(s)
+                            (<span th:text="${order.totalQuantity}">1</span> units)
+                        </td>
+                        <td class="fw-semibold text-nowrap">
+                            &#8377;<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${order.paymentStatus != null and order.paymentStatus.name() == 'SUCCESS'} ? 'bg-success' : (${order.paymentStatus != null and order.paymentStatus.name() == 'FAILED'} ? 'bg-danger' : 'bg-warning text-dark')"
+                                  th:text="${order.paymentStatus != null ? order.paymentStatus : 'UNPAID'}">UNPAID</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-dark" th:text="${order.orderStatus}">PLACED</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/orders/{id}(id=${order.orderId})}"
+                               class="btn btn-sm btn-outline-dark">View Details</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

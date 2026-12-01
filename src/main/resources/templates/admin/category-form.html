@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Category — DryFruitHouse' : 'Add Category — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-5 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h1 class="h4 fw-bold mb-4" th:text="${isEdit} ? 'Edit Category' : 'Add Category'">Category Form</h1>
+
+                    <form th:action="${isEdit} ? @{/admin/categories/edit/{id}(id=${categoryForm.categoryId})} : @{/admin/categories/new}"
+                          th:object="${categoryForm}"
+                          method="post">
+
+                        <div class="mb-3">
+                            <label for="categoryName" class="form-label fw-semibold">Category Name *</label>
+                            <input id="categoryName" type="text" th:field="*{categoryName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('categoryName')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:errors="*{categoryName}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-semibold">Description</label>
+                            <textarea id="description" th:field="*{description}" rows="3" class="form-control"
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid' : ''"></textarea>
+                            <div class="invalid-feedback" th:errors="*{description}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoryImage" class="form-label fw-semibold">Category Image URL / Path</label>
+                            <input id="categoryImage" type="text" th:field="*{categoryImage}" class="form-control"
+                                   placeholder="https://... or /images/nuts.jpg"
+                                   th:classappend="${#fields.hasErrors('categoryImage')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:errors="*{categoryImage}">Error</div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input id="isActive" type="checkbox" th:field="*{isActive}" class="form-check-input">
+                            <label for="isActive" class="form-check-label">Active (visible to customers)</label>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning fw-semibold">Save Category</button>
+                            <a th:href="@{/admin/categories}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

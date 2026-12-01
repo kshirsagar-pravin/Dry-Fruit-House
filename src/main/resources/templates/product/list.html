@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('DryFruitHouse — Product Catalog')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <!-- Mobile Search & Category Strip -->
+    <div class="d-lg-none mb-3">
+        <form th:action="@{/products}" method="get" class="mb-3">
+            <input type="hidden" name="categoryId"
+                   th:if="${selectedCategoryId != null}"
+                   th:value="${selectedCategoryId}">
+            <input type="hidden" name="sort"
+                   th:if="${sort != null and !sort.isEmpty()}"
+                   th:value="${sort}">
+            <div class="input-group">
+                <input type="text" name="keyword" class="form-control"
+                       th:value="${keyword}" placeholder="Search almonds, cashews, walnuts...">
+                <a th:if="${keyword != null and !keyword.isEmpty()}"
+                   th:href="@{/products(categoryId=${selectedCategoryId}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                   class="btn btn-outline-secondary"
+                   title="Clear search"
+                   aria-label="Clear search">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                <button class="btn btn-dark fw-semibold" type="submit">Search</button>
+            </div>
+        </form>
+
+        <div class="dfh-cat-pills-scroll">
+            <a th:href="@{/products(keyword=${keyword != null and !keyword.isEmpty() ? keyword : null}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+               class="dfh-cat-pill"
+               th:classappend="${selectedCategoryId == null} ? 'active' : ''">
+                All
+            </a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/products(categoryId=${cat.categoryId}, keyword=${keyword != null and !keyword.isEmpty() ? keyword : null}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+               class="dfh-cat-pill"
+               th:classappend="${selectedCategoryId != null and selectedCategoryId == cat.categoryId} ? 'active' : ''"
+               th:text="${cat.categoryName}">
+                Category
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Desktop Sidebar -->
+        <aside class="col-lg-3 d-none d-lg-block">
+            <div class="dfh-filter-sidebar mb-3">
+                <div class="px-3 py-2 border-bottom fw-bold bg-light small text-uppercase text-muted">
+                    Search Catalog
+                </div>
+                <div class="p-3">
+                    <form th:action="@{/products}" method="get">
+                        <input type="hidden" name="categoryId"
+                               th:if="${selectedCategoryId != null}"
+                               th:value="${selectedCategoryId}">
+                        <input type="hidden" name="sort"
+                               th:if="${sort != null and !sort.isEmpty()}"
+                               th:value="${sort}">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="keyword" class="form-control"
+                                   th:value="${keyword}" placeholder="Search name, nut, variety...">
+                            <a th:if="${keyword != null and !keyword.isEmpty()}"
+                               th:href="@{/products(categoryId=${selectedCategoryId}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                               class="btn btn-outline-secondary"
+                               title="Clear search"
+                               aria-label="Clear search">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                            <button class="btn btn-dark fw-semibold" type="submit">Go</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="dfh-filter-sidebar">
+                <div class="px-3 py-2 border-bottom fw-bold bg-light small text-uppercase text-muted">
+                    Categories
+                </div>
+                <div th:if="${#lists.isEmpty(categories)}" class="p-3 small text-muted">
+                    No active categories published yet.
+                </div>
+                <div th:if="${!#lists.isEmpty(categories)}" class="list-group list-group-flush">
+                    <a th:href="@{/products(keyword=${keyword != null and !keyword.isEmpty() ? keyword : null}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                       class="list-group-item list-group-item-action"
+                       th:classappend="${selectedCategoryId == null} ? 'active bg-warning text-dark border-warning fw-semibold' : ''">
+                        All Dry Fruits
+                    </a>
+                    <a th:each="cat : ${categories}"
+                       th:href="@{/products(categoryId=${cat.categoryId}, keyword=${keyword != null and !keyword.isEmpty() ? keyword : null}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                       class="list-group-item list-group-item-action d-flex align-items-center gap-2"
+                       th:classappend="${selectedCategoryId != null and selectedCategoryId == cat.categoryId} ? 'active bg-warning text-dark border-warning fw-semibold' : ''">
+                        <span th:text="${cat.categoryName}">Category Name</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Product Catalog Grid -->
+        <section class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                <div>
+                    <h1 class="h3 dfh-section-title mb-1"
+                        th:text="${selectedCategory != null ? selectedCategory.categoryName : 'All Dry Fruits'}">
+                        All Dry Fruits
+                    </h1>
+                    <p class="small text-muted mb-0">
+                        <span th:text="${#lists.size(products)}">0</span> product(s) found
+                        <span th:if="${keyword != null and !keyword.isEmpty()}">
+                            for "<strong th:text="${keyword}">keyword</strong>"
+                        </span>
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form th:action="@{/products}" method="get" class="d-flex align-items-center gap-2">
+                        <input type="hidden" name="categoryId"
+                               th:if="${selectedCategoryId != null}"
+                               th:value="${selectedCategoryId}">
+                        <input type="hidden" name="keyword"
+                               th:if="${keyword != null and !keyword.isEmpty()}"
+                               th:value="${keyword}">
+                        <label for="catalogSort" class="small text-muted fw-semibold mb-0 d-none d-sm-inline">Sort:</label>
+                        <select id="catalogSort" name="sort" class="form-select form-select-sm"
+                                style="width: auto;" onchange="this.form.submit()" aria-label="Sort products">
+                            <option value="" th:selected="${sort == null or sort.isEmpty()}">Featured</option>
+                            <option value="price_asc" th:selected="${sort == 'price_asc'}">Price: Low to High</option>
+                            <option value="price_desc" th:selected="${sort == 'price_desc'}">Price: High to Low</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Active Filter Chips -->
+            <div th:if="${selectedCategory != null or (keyword != null and !keyword.isEmpty()) or (sort != null and !sort.isEmpty())}"
+                 class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="small text-muted fw-semibold">Active:</span>
+
+                <a th:if="${selectedCategory != null}"
+                   th:href="@{/products(keyword=${keyword != null and !keyword.isEmpty() ? keyword : null}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                   class="dfh-filter-chip"
+                   title="Remove category filter">
+                    <span>Category: <strong th:text="${selectedCategory.categoryName}">Category</strong></span>
+                    <i class="bi bi-x-circle-fill"></i>
+                </a>
+
+                <a th:if="${keyword != null and !keyword.isEmpty()}"
+                   th:href="@{/products(categoryId=${selectedCategoryId}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                   class="dfh-filter-chip"
+                   title="Clear search term">
+                    <span>Search: "<strong th:text="${keyword}">keyword</strong>"</span>
+                    <i class="bi bi-x-circle-fill"></i>
+                </a>
+
+                <a th:if="${sort != null and !sort.isEmpty()}"
+                   th:href="@{/products(categoryId=${selectedCategoryId}, keyword=${keyword != null and !keyword.isEmpty() ? keyword : null})}"
+                   class="dfh-filter-chip"
+                   title="Reset sort order">
+                    <span th:text="${sort == 'price_asc' ? 'Price: Low to High' : 'Price: High to Low'}">Sort</span>
+                    <i class="bi bi-x-circle-fill"></i>
+                </a>
+
+                <a th:href="@{/products}" class="btn btn-sm btn-link text-dark fw-semibold text-decoration-none px-1">
+                    Clear All
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(products)}" class="dfh-empty-state text-center py-5 px-4">
+                <img th:src="@{/images/fallback-dryfruits.jpg}"
+                     alt="Assorted dry fruits"
+                     class="dfh-empty-thumb mb-3">
+                <h2 class="h5 fw-bold mb-2">No Matching Dry Fruits Found</h2>
+                <p class="text-muted small mb-3 mx-auto" style="max-width: 440px;">
+                    <span th:if="${keyword != null and !keyword.isEmpty() and selectedCategory != null}">
+                        No active products in <strong th:text="${selectedCategory.categoryName}">Category</strong> matched "<strong th:text="${keyword}">keyword</strong>". Try searching across all categories or clearing your filters.
+                    </span>
+                    <span th:if="${keyword != null and !keyword.isEmpty() and selectedCategory == null}">
+                        No active products matched "<strong th:text="${keyword}">keyword</strong>". Try another dry-fruit name or browse all available items.
+                    </span>
+                    <span th:if="${(keyword == null or keyword.isEmpty()) and selectedCategory != null}">
+                        There are currently no active products listed in <strong th:text="${selectedCategory.categoryName}">Category</strong>.
+                    </span>
+                    <span th:if="${(keyword == null or keyword.isEmpty()) and selectedCategory == null}">
+                        No active dry-fruit products are currently available in the catalog.
+                    </span>
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a th:if="${selectedCategory != null and keyword != null and !keyword.isEmpty()}"
+                       th:href="@{/products(keyword=${keyword}, sort=${sort != null and !sort.isEmpty() ? sort : null})}"
+                       class="btn btn-outline-dark btn-sm fw-semibold">
+                        Search "<span th:text="${keyword}">keyword</span>" in All Categories
+                    </a>
+                    <a th:if="${selectedCategoryId != null or (keyword != null and !keyword.isEmpty())}"
+                       th:href="@{/products}"
+                       class="btn btn-warning btn-sm fw-bold px-4">View All Products</a>
+                    <a th:if="${selectedCategoryId == null and (keyword == null or keyword.isEmpty())}"
+                       th:href="@{/}"
+                       class="btn btn-warning btn-sm fw-bold px-4">Back to Home</a>
+                </div>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(products)}" class="row row-cols-2 row-cols-md-3 g-3 g-lg-4">
+                <div class="col" th:each="product : ${products}">
+                    <div class="dfh-product-card">
+                        <a th:href="@{/products/{id}(id=${product.productId})}" class="dfh-product-media d-block">
+                            <img th:src="${(product.productImage != null and !product.productImage.isEmpty()) ? product.productImage : '/images/fallback-dryfruits.jpg'}"
+                                 th:alt="${product.productName}"
+                                 onerror="this.onerror=null;this.src='/images/fallback-dryfruits.jpg';">
+                        </a>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                                <span class="dfh-pack-chip">
+                                    <span th:text="${product.weight}">500</span> g
+                                </span>
+                                <span class="dfh-stock-pill dfh-stock-in" th:if="${product.stockQuantity > 0}">In Stock</span>
+                                <span class="dfh-stock-pill dfh-stock-out" th:if="${product.stockQuantity <= 0}">Out of Stock</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                                <div class="small text-muted"
+                                     th:text="${product.category != null ? product.category.categoryName : 'Dry Fruits'}">
+                                    Category
+                                </div>
+                                <span class="dfh-in-cart-badge"
+                                      sec:authorize="hasRole('CUSTOMER')"
+                                      th:if="${cartProductQuantities != null and cartProductQuantities[product.productId] != null}">
+                                    <i class="bi bi-bag-check-fill"></i>
+                                    <span th:text="${cartProductQuantities[product.productId]}">1</span> in cart
+                                </span>
+                            </div>
+
+                            <h2 class="h6 fw-bold mb-2">
+                                <a th:href="@{/products/{id}(id=${product.productId})}"
+                                   class="text-decoration-none text-dark"
+                                   th:text="${product.productName}">Product Name</a>
+                            </h2>
+
+                            <p class="small text-muted mb-3 text-truncate"
+                               th:if="${product.description != null}"
+                               th:text="${product.description}">
+                                Description
+                            </p>
+
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+                                <div class="fw-bold fs-5 dfh-tabular text-dark">
+                                    &#8377;<span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-1">
+                                    <a th:href="@{/products/{id}(id=${product.productId})}"
+                                       class="btn btn-sm btn-outline-dark d-none d-sm-inline-block">Details</a>
+
+                                    <form th:if="${product.stockQuantity > 0}"
+                                          sec:authorize="!hasRole('ADMIN')"
+                                          th:action="@{/cart/add/{id}(id=${product.productId})}"
+                                          method="post">
+                                        <input type="hidden" name="returnTo" value="products">
+                                        <input type="hidden" name="categoryId"
+                                               th:if="${selectedCategoryId != null}"
+                                               th:value="${selectedCategoryId}">
+                                        <input type="hidden" name="keyword"
+                                               th:if="${keyword != null and !keyword.isEmpty()}"
+                                               th:value="${keyword}">
+                                        <input type="hidden" name="sort"
+                                               th:if="${sort != null and !sort.isEmpty()}"
+                                               th:value="${sort}">
+                                        <button type="submit" class="btn dfh-add-btn"
+                                                th:text="${cartProductQuantities != null and cartProductQuantities[product.productId] != null ? 'ADD +1' : 'ADD'}">ADD</button>
+                                    </form>
+
+                                    <button th:if="${product.stockQuantity <= 0}"
+                                            sec:authorize="!hasRole('ADMIN')"
+                                            type="button"
+                                            class="btn btn-sm btn-secondary"
+                                            disabled>Out of Stock</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

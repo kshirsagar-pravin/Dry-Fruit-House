@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('DryFruitHouse — Fresh Dry Fruits &amp; Nuts')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<section class="dfh-hero-section py-4">
+    <div class="container">
+        <div class="dfh-hero-card">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-6 p-4 p-md-5">
+                    <span class="dfh-hero-badge mb-3">
+                        <i class="bi bi-stars"></i> Farm-Fresh Pantry &amp; Premium Gifting
+                    </span>
+                    <h1 class="display-5 dfh-hero-title mb-3">
+                        Handpicked Dry Fruits, Delivered Fresh to Your Door
+                    </h1>
+                    <p class="text-light opacity-75 mb-4">
+                        Explore crisp California &amp; Mamra almonds, creamy whole cashews, roasted green pistachios, Kashmiri walnuts, golden raisins, and Medjool dates.
+                    </p>
+
+                    <form th:action="@{/products}" method="get" class="mb-4">
+                        <div class="input-group input-group-lg">
+                            <input type="text"
+                                   name="keyword"
+                                   class="form-control border-0 fs-6"
+                                   placeholder="Search almonds, cashews, walnuts, dates..."
+                                   aria-label="Search products">
+                            <button class="btn btn-warning fw-bold px-4 fs-6" type="submit">
+                                <i class="bi bi-search me-1"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <a th:href="@{/products}" class="btn btn-warning fw-bold px-4">
+                            Browse Products <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                        <a th:href="@{/login}"
+                           sec:authorize="isAnonymous()"
+                           class="btn btn-outline-light fw-semibold px-4">
+                            Sign In with Google
+                        </a>
+                    </div>
+
+                    <div class="dfh-trust-row">
+                        <span><i class="bi bi-shield-check me-1"></i> Hygienically Packed</span>
+                        <span><i class="bi bi-truck me-1"></i> Pan-India Delivery</span>
+                        <span><i class="bi bi-lock me-1"></i> Verified Razorpay Checkout</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 dfh-hero-media">
+                    <img th:src="@{/images/hero-dryfruits.jpg}"
+                         alt="Assorted premium almonds, cashews, walnuts, pistachios, raisins, and dates">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container my-4 my-lg-5 flex-grow-1">
+
+    <!-- Categories Discovery -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <h2 class="h4 dfh-section-title mb-1">Shop by Category</h2>
+                <p class="small text-muted mb-0">Tap a variety to browse fresh packs and weights.</p>
+            </div>
+            <a th:href="@{/products}" class="btn btn-sm btn-outline-dark fw-semibold">
+                All Categories <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(categories)}" class="dfh-empty-state p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                    <h3 class="h5 fw-bold mb-2">Fresh Harvest Categories Coming Soon</h3>
+                    <p class="small text-muted mb-3">
+                        No active categories have been published to the storefront yet. Once added by the store administrator, you will see Almonds, Cashews, Pistachios, Walnuts, and Dates right here.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/products}" class="btn btn-warning btn-sm fw-semibold">Browse Catalog</a>
+                        <a th:href="@{/admin/categories/new}" sec:authorize="hasRole('ADMIN')" class="btn btn-dark btn-sm">
+                            + Add Category
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-5 d-flex justify-content-md-end gap-2 flex-wrap">
+                    <img th:src="@{/images/cat-almonds.jpg}" alt="Almonds" class="dfh-empty-thumb">
+                    <img th:src="@{/images/cat-cashews.jpg}" alt="Cashews" class="dfh-empty-thumb">
+                    <img th:src="@{/images/cat-pistachios.jpg}" alt="Pistachios" class="dfh-empty-thumb">
+                    <img th:src="@{/images/cat-walnuts.jpg}" alt="Walnuts" class="dfh-empty-thumb">
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(categories)}" class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+            <div class="col" th:each="cat : ${categories}">
+                <a th:href="@{/products(categoryId=${cat.categoryId})}" class="text-decoration-none text-dark d-block h-100">
+                    <div class="dfh-cat-tile">
+                        <div class="dfh-cat-thumb">
+                            <img th:with="catLower=${#strings.toLowerCase(cat.categoryName)}"
+                                 th:src="${(cat.categoryImage != null and !cat.categoryImage.isEmpty()) ? cat.categoryImage : (#strings.contains(catLower, 'almond') ? '/images/cat-almonds.jpg' : (#strings.contains(catLower, 'cashew') ? '/images/cat-cashews.jpg' : (#strings.contains(catLower, 'pista') ? '/images/cat-pistachios.jpg' : (#strings.contains(catLower, 'walnut') ? '/images/cat-walnuts.jpg' : ((#strings.contains(catLower, 'raisin') or #strings.contains(catLower, 'date')) ? '/images/cat-raisins-dates.jpg' : '/images/fallback-dryfruits.jpg')))))}"
+                                 th:alt="${cat.categoryName}"
+                                 onerror="this.onerror=null;this.src='/images/fallback-dryfruits.jpg';">
+                        </div>
+                        <h3 class="h6 fw-bold mb-1" th:text="${cat.categoryName}">Category</h3>
+                        <p class="small text-muted mb-0 text-truncate w-100"
+                           th:text="${cat.description != null ? cat.description : 'Fresh varieties'}">
+                            Description
+                        </p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Dry Fruits -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <h2 class="h4 dfh-section-title mb-1">Featured Dry Fruits</h2>
+                <p class="small text-muted mb-0">Handpicked everyday pantry staples in sealed packs.</p>
+            </div>
+            <a th:href="@{/products}" class="btn btn-sm btn-outline-dark fw-semibold">
+                View Full Catalog <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(featuredProducts)}" class="dfh-empty-state p-4 p-md-5 text-center">
+            <img th:src="@{/images/fallback-dryfruits.jpg}"
+                 alt="Assorted dry fruits"
+                 class="dfh-empty-thumb mb-3">
+            <h3 class="h5 fw-bold mb-2">Our Pantry Shelves Are Being Stocked</h3>
+            <p class="small text-muted mb-3 mx-auto" style="max-width: 460px;">
+                No active dry-fruit products are currently listed in the store. Check back soon or explore the catalog.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a th:href="@{/products}" class="btn btn-warning btn-sm fw-semibold">Refresh Catalog</a>
+                <a th:href="@{/admin/products/new}" sec:authorize="hasRole('ADMIN')" class="btn btn-dark btn-sm">
+                    + Add Product
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(featuredProducts)}" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
+            <div class="col" th:each="product, iter : ${featuredProducts}" th:if="${iter.index < 4}">
+                <div class="dfh-product-card">
+                    <a th:href="@{/products/{id}(id=${product.productId})}" class="dfh-product-media d-block">
+                        <img th:src="${(product.productImage != null and !product.productImage.isEmpty()) ? product.productImage : '/images/fallback-dryfruits.jpg'}"
+                             th:alt="${product.productName}"
+                             onerror="this.onerror=null;this.src='/images/fallback-dryfruits.jpg';">
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                            <span class="dfh-pack-chip">
+                                <span th:text="${product.weight}">500</span> g
+                            </span>
+                            <span class="dfh-stock-pill dfh-stock-in" th:if="${product.stockQuantity > 0}">In Stock</span>
+                            <span class="dfh-stock-pill dfh-stock-out" th:if="${product.stockQuantity <= 0}">Out of Stock</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                            <div class="small text-muted"
+                                 th:text="${product.category != null ? product.category.categoryName : 'Dry Fruits'}">
+                                Category
+                            </div>
+                            <span class="dfh-in-cart-badge"
+                                  sec:authorize="hasRole('CUSTOMER')"
+                                  th:if="${cartProductQuantities != null and cartProductQuantities[product.productId] != null}">
+                                <i class="bi bi-bag-check-fill"></i>
+                                <span th:text="${cartProductQuantities[product.productId]}">1</span> in cart
+                            </span>
+                        </div>
+
+                        <h3 class="h6 fw-bold mb-3">
+                            <a th:href="@{/products/{id}(id=${product.productId})}"
+                               class="text-decoration-none text-dark"
+                               th:text="${product.productName}">Product Name</a>
+                        </h3>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
+                            <div class="fw-bold fs-5 dfh-tabular text-dark">
+                                &#8377;<span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span>
+                            </div>
+
+                            <form th:if="${product.stockQuantity > 0}"
+                                  sec:authorize="!hasRole('ADMIN')"
+                                  th:action="@{/cart/add/{id}(id=${product.productId})}"
+                                  method="post">
+                                <input type="hidden" name="returnTo" value="home">
+                                <button type="submit" class="btn dfh-add-btn"
+                                        th:text="${cartProductQuantities != null and cartProductQuantities[product.productId] != null ? 'ADD +1' : 'ADD'}">ADD</button>
+                            </form>
+
+                            <button th:if="${product.stockQuantity <= 0}"
+                                    sec:authorize="!hasRole('ADMIN')"
+                                    type="button"
+                                    class="btn btn-sm btn-secondary"
+                                    disabled>Sold Out</button>
+
+                            <a th:href="@{/products/{id}(id=${product.productId})}"
+                               sec:authorize="hasRole('ADMIN')"
+                               class="btn btn-sm btn-outline-dark">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Editorial Promotional Section -->
+    <section class="mb-5">
+        <div class="dfh-promo-banner">
+            <div class="row g-0 align-items-center">
+                <div class="col-md-5">
+                    <img th:src="@{/images/promo-harvest.jpg}"
+                         alt="Curated DryFruitHouse artisan dry-fruit assortment">
+                </div>
+                <div class="col-md-7 p-4 p-md-5">
+                    <span class="badge bg-warning text-dark mb-2">Freshness Guaranteed</span>
+                    <h2 class="h3 dfh-section-title mb-2">Curated Dry Fruits for Every Home &amp; Occasion</h2>
+                    <p class="text-muted mb-4">
+                        Every pack is carefully graded, sealed for lasting crunch and natural aroma, and backed by transparent pricing and verified online checkout.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/products}" class="btn btn-dark fw-semibold px-4">Explore Storefront</a>
+                        <a th:href="@{/orders}" sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-dark px-4">
+                            View My Orders
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Second Product Discovery Shelf (shown only when > 4 featured products exist) -->
+    <section th:if="${!#lists.isEmpty(featuredProducts) and #lists.size(featuredProducts) > 4}">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <h2 class="h4 dfh-section-title mb-1">More From Our Pantry</h2>
+                <p class="small text-muted mb-0">Additional wholesome dry fruits &amp; nuts in stock.</p>
+            </div>
+            <a th:href="@{/products}" class="btn btn-sm btn-outline-dark fw-semibold">
+                See All <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
+            <div class="col" th:each="product, iter : ${featuredProducts}" th:if="${iter.index >= 4}">
+                <div class="dfh-product-card">
+                    <a th:href="@{/products/{id}(id=${product.productId})}" class="dfh-product-media d-block">
+                        <img th:src="${(product.productImage != null and !product.productImage.isEmpty()) ? product.productImage : '/images/fallback-dryfruits.jpg'}"
+                             th:alt="${product.productName}"
+                             onerror="this.onerror=null;this.src='/images/fallback-dryfruits.jpg';">
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                            <span class="dfh-pack-chip">
+                                <span th:text="${product.weight}">500</span> g
+                            </span>
+                            <span class="dfh-stock-pill dfh-stock-in" th:if="${product.stockQuantity > 0}">In Stock</span>
+                            <span class="dfh-stock-pill dfh-stock-out" th:if="${product.stockQuantity <= 0}">Out of Stock</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                            <div class="small text-muted"
+                                 th:text="${product.category != null ? product.category.categoryName : 'Dry Fruits'}">
+                                Category
+                            </div>
+                            <span class="dfh-in-cart-badge"
+                                  sec:authorize="hasRole('CUSTOMER')"
+                                  th:if="${cartProductQuantities != null and cartProductQuantities[product.productId] != null}">
+                                <i class="bi bi-bag-check-fill"></i>
+                                <span th:text="${cartProductQuantities[product.productId]}">1</span> in cart
+                            </span>
+                        </div>
+
+                        <h3 class="h6 fw-bold mb-3">
+                            <a th:href="@{/products/{id}(id=${product.productId})}"
+                               class="text-decoration-none text-dark"
+                               th:text="${product.productName}">Product Name</a>
+                        </h3>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
+                            <div class="fw-bold fs-5 dfh-tabular text-dark">
+                                &#8377;<span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span>
+                            </div>
+
+                            <form th:if="${product.stockQuantity > 0}"
+                                  sec:authorize="!hasRole('ADMIN')"
+                                  th:action="@{/cart/add/{id}(id=${product.productId})}"
+                                  method="post">
+                                <input type="hidden" name="returnTo" value="home">
+                                <button type="submit" class="btn dfh-add-btn"
+                                        th:text="${cartProductQuantities != null and cartProductQuantities[product.productId] != null ? 'ADD +1' : 'ADD'}">ADD</button>
+                            </form>
+
+                            <button th:if="${product.stockQuantity <= 0}"
+                                    sec:authorize="!hasRole('ADMIN')"
+                                    type="button"
+                                    class="btn btn-sm btn-secondary"
+                                    disabled>Sold Out</button>
+
+                            <a th:href="@{/products/{id}(id=${product.productId})}"
+                               sec:authorize="hasRole('ADMIN')"
+                               class="btn btn-sm btn-outline-dark">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Details — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                Order #<span th:text="${order.orderId}">1</span>
+            </h1>
+            <p class="small text-muted mb-0">
+                Placed on:
+                <span th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd MMM yyyy, hh:mm a') : '—'}">Date</span>
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-dark fs-6" th:text="${order.orderStatus}">PLACED</span>
+            <a th:href="@{/orders}" class="btn btn-outline-dark btn-sm">Back to Orders</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">Ordered Items</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Purchase Price</th>
+                                    <th>Quantity</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${order.items}">
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img th:if="${item.productImage != null}"
+                                                 th:src="${item.productImage}"
+                                                 th:alt="${item.productName}"
+                                                 class="admin-thumb-img">
+                                            <div>
+                                                <div class="fw-semibold" th:text="${item.productName}">Product Name</div>
+                                                <div class="small text-muted" th:if="${item.weight != null}">
+                                                    Weight: <span th:text="${item.weight}">500</span> g
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-nowrap">
+                                        &#8377;<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">0.00</span>
+                                    </td>
+                                    <td th:text="${item.quantity}">1</td>
+                                    <td class="text-end fw-bold text-nowrap">
+                                        &#8377;<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Items</span>
+                        <strong>
+                            <span th:text="${order.distinctItemCount}">1</span> item(s) /
+                            <span th:text="${order.totalQuantity}">1</span> units
+                        </strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Order Status</span>
+                        <span class="badge bg-dark" th:text="${order.orderStatus}">PLACED</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fs-5 fw-bold">Order Total</span>
+                        <span class="fs-4 fw-bold text-dark">
+                            &#8377;<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span>
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Payment Status</span>
+                        <span class="badge"
+                              th:classappend="${order.paymentStatus != null and order.paymentStatus.name() == 'SUCCESS'} ? 'bg-success' : (${order.paymentStatus != null and order.paymentStatus.name() == 'FAILED'} ? 'bg-danger' : 'bg-warning text-dark')"
+                              th:text="${order.paymentStatus != null ? order.paymentStatus : 'UNPAID'}">UNPAID</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small" th:if="${order.paymentMode != null}">
+                        <span class="text-muted">Payment Mode</span>
+                        <span th:text="${order.paymentMode}">UPI</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 small" th:if="${order.razorpayPaymentId != null}">
+                        <span class="text-muted">Payment Reference</span>
+                        <code th:text="${order.razorpayPaymentId}">pay_xxx</code>
+                    </div>
+                    <form th:if="${order.paymentEligible}"
+                          th:action="@{/payments/initiate/{id}(id=${order.orderId})}"
+                          method="post"
+                          class="d-grid mt-3">
+                        <button type="submit"
+                                class="btn btn-warning fw-semibold"
+                                th:text="${order.paymentStatus != null} ? 'Retry / Complete Payment' : 'Pay Now'">
+                            Pay Now
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h5 fw-bold mb-0">Delivery Address</h2>
+                        <span class="badge bg-secondary"
+                              th:if="${order.addressType != null}"
+                              th:text="${order.addressType}">HOME</span>
+                    </div>
+                    <p class="fw-semibold mb-1" th:text="${order.receiverName}">Receiver</p>
+                    <p class="small text-muted mb-2">
+                        Phone: <span th:text="${order.deliveryPhone}">9876543210</span>
+                    </p>
+                    <p class="small mb-0">
+                        <span th:text="${order.addressLine1}">Line 1</span><br>
+                        <span th:if="${order.addressLine2 != null and !order.addressLine2.isEmpty()}">
+                            <span th:text="${order.addressLine2}">Line 2</span><br>
+                        </span>
+                        <span th:text="${order.city}">City</span>,
+                        <span th:text="${order.state}">State</span> -
+                        <strong th:text="${order.postalCode}">411001</strong>,
+                        <span th:text="${order.country}">India</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

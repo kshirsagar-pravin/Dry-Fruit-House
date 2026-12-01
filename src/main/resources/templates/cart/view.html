@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Shopping Cart — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 dfh-has-bottom-nav">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 dfh-section-title mb-1">Shopping Cart</h1>
+            <p class="small text-muted mb-0" th:if="${!#lists.isEmpty(cart.items)}">
+                <strong th:text="${cart.totalQuantity}">0</strong> item(s) across
+                <strong th:text="${#lists.size(cart.items)}">0</strong> pack selection(s)
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/products}" class="btn btn-outline-dark btn-sm fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+            </a>
+            <form th:if="${!#lists.isEmpty(cart.items)}"
+                  th:action="@{/cart/clear}"
+                  method="post"
+                  class="d-inline"
+                  onsubmit="return confirm('Clear all items from your cart?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold">Clear Cart</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${cart.hasStockWarnings}" class="alert alert-warning border-0 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        <strong>Stock Notice:</strong> One or more items in your cart exceed current availability or are unavailable. Please adjust quantity or remove the item before checkout.
+    </div>
+
+    <div th:if="${#lists.isEmpty(cart.items)}" class="dfh-empty-state text-center py-5 px-4">
+        <img th:src="@{/images/fallback-dryfruits.jpg}"
+             alt="Assorted dry fruits"
+             class="dfh-empty-thumb mb-3">
+        <h2 class="h5 fw-bold mb-2">Your Cart is Empty</h2>
+        <p class="text-muted small mb-3 mx-auto" style="max-width: 420px;">
+            Explore our fresh almonds, cashews, walnuts, pistachios, raisins, and dates to add packs to your bag.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a th:href="@{/products}" class="btn btn-warning btn-sm fw-bold px-4">Browse Products</a>
+            <a th:href="@{/}" class="btn btn-outline-dark btn-sm fw-semibold">Back to Home</a>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(cart.items)}" class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-3">
+                <div class="dfh-cart-card" th:each="item : ${cart.items}">
+                    <div class="d-flex gap-3 align-items-start">
+                        <a th:href="@{/products/{id}(id=${item.productId})}">
+                            <img th:src="${(item.productImage != null and !item.productImage.isEmpty()) ? item.productImage : '/images/fallback-dryfruits.jpg'}"
+                                 th:alt="${item.productName}"
+                                 onerror="this.onerror=null;this.src='/images/fallback-dryfruits.jpg';"
+                                 class="dfh-cart-thumb">
+                        </a>
+
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div>
+                                    <h2 class="h6 fw-bold mb-1">
+                                        <a th:href="@{/products/{id}(id=${item.productId})}"
+                                           class="text-decoration-none text-dark"
+                                           th:text="${item.productName}">Product Name</a>
+                                    </h2>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 small text-muted mb-1">
+                                        <span class="dfh-pack-chip">
+                                            <span th:text="${item.weight}">500</span> g
+                                        </span>
+                                        <span class="dfh-tabular">
+                                            &#8377;<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">0.00</span> / pack
+                                        </span>
+                                        <span th:if="${item.available}" class="text-success fw-semibold">
+                                            &middot; <span th:text="${item.availableStock}">0</span> in stock
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="text-end">
+                                    <div class="small text-muted">Subtotal</div>
+                                    <div class="fw-bold fs-5 dfh-tabular text-dark">
+                                        &#8377;<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div th:if="${item.stockWarning != null}"
+                                 class="alert alert-danger py-2 px-3 small fw-semibold mt-2 mb-2"
+                                 role="alert"
+                                 th:text="${item.stockWarning}">
+                                Stock warning
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <form th:action="@{/cart/decrease/{id}(id=${item.cartItemId})}" method="post" class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-dark dfh-qty-btn"
+                                                th:disabled="${item.quantity <= 1}"
+                                                aria-label="Decrease quantity"
+                                                title="Decrease quantity (minimum 1; click Remove to delete)">-</button>
+                                    </form>
+
+                                    <form th:action="@{/cart/update/{id}(id=${item.cartItemId})}" method="post" class="d-inline-flex align-items-center gap-1">
+                                        <input type="number"
+                                               name="quantity"
+                                               min="1"
+                                               th:max="${item.availableStock > 0 ? item.availableStock : item.quantity}"
+                                               th:value="${item.quantity}"
+                                               class="form-control form-control-sm text-center dfh-tabular"
+                                               style="width: 64px; min-height: 36px;"
+                                               aria-label="Quantity">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark fw-semibold" style="min-height: 36px;">Update</button>
+                                    </form>
+
+                                    <form th:action="@{/cart/increase/{id}(id=${item.cartItemId})}" method="post" class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-dark dfh-qty-btn"
+                                                th:disabled="${!item.available or item.quantity >= item.availableStock}"
+                                                aria-label="Increase quantity"
+                                                title="Increase quantity">+</button>
+                                    </form>
+                                </div>
+
+                                <form th:action="@{/cart/remove/{id}(id=${item.cartItemId})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" style="min-height: 36px;">
+                                        <i class="bi bi-trash3 me-1"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dfh-summary-card p-4">
+                <h2 class="h5 dfh-section-title mb-3">Cart Summary</h2>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Total Quantity</span>
+                    <strong class="dfh-tabular" th:text="${cart.totalQuantity}">0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Pack Selections</span>
+                    <strong class="dfh-tabular" th:text="${#lists.size(cart.items)}">0</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fs-5 fw-bold">Cart Total</span>
+                    <span class="fs-4 fw-bold dfh-tabular text-dark">
+                        &#8377;<span th:text="${#numbers.formatDecimal(cart.cartTotal, 1, 2)}">0.00</span>
+                    </span>
+                </div>
+                <p class="small text-muted mb-3">
+                    Minimum quantity per pack is 1. Use <strong>Remove</strong> to take an item out of your cart.
+                </p>
+                <div class="d-grid gap-2">
+                    <a th:if="${!cart.hasStockWarnings}"
+                       th:href="@{/checkout}"
+                       class="btn btn-warning fw-bold py-2">
+                        Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <button th:if="${cart.hasStockWarnings}"
+                            type="button"
+                            class="btn btn-warning fw-bold py-2"
+                            disabled>Resolve Stock Warnings to Checkout</button>
+                    <a th:href="@{/products}" class="btn btn-outline-dark fw-semibold">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

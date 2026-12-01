@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Return Policy — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 dfh-has-bottom-nav">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 my-lg-5 flex-grow-1" style="max-width: 920px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">Return Policy</li>
+        </ol>
+    </nav>
+
+    <div class="dfh-info-card p-4 p-md-5">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="dfh-info-icon"><i class="bi bi-arrow-return-left"></i></span>
+            <div>
+                <h1 class="h2 dfh-section-title mb-1">Return Policy</h1>
+                <p class="small text-muted mb-0">Clear guidelines for product returns and refund requests.</p>
+            </div>
+        </div>
+
+        <p class="text-muted">
+            At DryFruitHouse, we aim to deliver fresh, quality dry fruits and products to our customers.
+        </p>
+        <p class="text-muted">
+            Because our products are food items, returns are generally not accepted once a product has been opened or its packaging seal has been broken.
+        </p>
+
+        <hr class="my-4">
+
+        <h2 class="h5 fw-bold mb-3">When Returns or Refunds May Be Considered</h2>
+        <p class="text-muted small mb-2">Returns or refund requests may be considered in the following situations:</p>
+        <ul class="text-muted mb-4">
+            <li class="mb-1">The product was delivered damaged.</li>
+            <li class="mb-1">The wrong product was delivered.</li>
+            <li class="mb-1">The product is missing from the order.</li>
+            <li>The product has a quality issue.</li>
+        </ul>
+
+        <h2 class="h5 fw-bold mb-3">Return Request Conditions</h2>
+        <ul class="text-muted mb-4">
+            <li class="mb-1">Customers should report the issue within <strong>48 hours of delivery</strong>.</li>
+            <li class="mb-1">Customers should provide their order details and clear photographs or videos showing the issue.</li>
+            <li class="mb-1">Products should retain their original packaging wherever possible.</li>
+            <li>Requests will be reviewed before a return, replacement, or refund is approved.</li>
+        </ul>
+
+        <h2 class="h5 fw-bold mb-3">Refund Processing</h2>
+        <p class="text-muted">
+            Approved refunds will be processed through the appropriate payment method or another suitable refund method.
+            The refund timeline will be communicated to the customer after approval.
+        </p>
+
+        <div class="p-3 rounded-3 bg-light border d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4">
+            <div class="small text-muted">
+                Need help reporting a damaged, missing, or incorrect item?
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/contact}" class="btn btn-warning btn-sm fw-semibold">Contact Support</a>
+                <a th:href="@{/exchange-policy}" class="btn btn-outline-dark btn-sm fw-semibold">Exchange Policy</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

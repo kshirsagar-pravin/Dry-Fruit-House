@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Razorpay Payment — DryFruitHouse')}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h1 class="h4 fw-bold mb-0">Complete Payment</h1>
+                        <span class="badge bg-warning text-dark">Razorpay Test Mode</span>
+                    </div>
+
+                    <p class="text-muted small mb-4">
+                        Your order has been created and is awaiting verified payment confirmation.
+                    </p>
+
+                    <div class="border rounded p-3 bg-light mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Order Reference</span>
+                            <strong th:text="'#' + ${paymentCheckout.orderId}">#1</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Razorpay Order ID</span>
+                            <code th:text="${paymentCheckout.razorpayOrderId}">order_xxx</code>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Amount Payable (<span th:text="${paymentCheckout.currency}">INR</span>)</span>
+                            <span class="fs-4 fw-bold text-dark">
+                                &#8377;<span th:text="${#numbers.formatDecimal(paymentCheckout.amountInInr, 1, 2)}">0.00</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="paymentStatusNotice" class="alert alert-info d-none mb-3" role="alert"></div>
+
+                    <div class="d-grid gap-2">
+                        <button id="payWithRazorpayBtn" type="button" class="btn btn-warning fw-semibold">
+                            Pay Now with Razorpay
+                        </button>
+                        <a th:href="@{/orders/{id}(id=${paymentCheckout.orderId})}"
+                           class="btn btn-outline-dark">Back to Order Details</a>
+                    </div>
+
+                    <!-- CSRF-protected callback forms populated by Razorpay Standard Checkout -->
+                    <form id="razorpayVerifyForm" th:action="@{/payments/verify}" method="post" class="d-none">
+                        <input type="hidden" name="orderId" th:value="${paymentCheckout.orderId}">
+                        <input type="hidden" id="razorpayOrderIdInput" name="razorpay_order_id">
+                        <input type="hidden" id="razorpayPaymentIdInput" name="razorpay_payment_id">
+                        <input type="hidden" id="razorpaySignatureInput" name="razorpay_signature">
+                    </form>
+
+                    <form id="razorpayFailureForm" th:action="@{/payments/failure}" method="post" class="d-none">
+                        <input type="hidden" name="orderId" th:value="${paymentCheckout.orderId}">
+                        <input type="hidden" name="razorpay_order_id" th:value="${paymentCheckout.razorpayOrderId}">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script th:inline="javascript">
+    (function () {
+        const payButton = document.getElementById("payWithRazorpayBtn");
+        const noticeBox = document.getElementById("paymentStatusNotice");
+        if (!payButton) {
+            return;
+        }
+
+        const keyId = /*[[${paymentCheckout.razorpayKeyId}]]*/ "";
+        const razorpayOrderId = /*[[${paymentCheckout.razorpayOrderId}]]*/ "";
+        const amountInPaise = /*[[${paymentCheckout.amountInPaise}]]*/ 0;
+        const currency = /*[[${paymentCheckout.currency}]]*/ "INR";
+        const appOrderId = /*[[${paymentCheckout.orderId}]]*/ 0;
+        const customerName = /*[[${paymentCheckout.customerName}]]*/ "";
+        const customerEmail = /*[[${paymentCheckout.customerEmail}]]*/ "";
+        const customerPhone = /*[[${paymentCheckout.customerPhone}]]*/ "";
+
+        function showNotice(message) {
+            noticeBox.textContent = message;
+            noticeBox.classList.remove("d-none");
+        }
+
+        payButton.addEventListener("click", function () {
+            if (typeof Razorpay === "undefined") {
+                showNotice("Unable to load Razorpay Checkout script. Please check your internet connection and try again.");
+                return;
+            }
+
+            const options = {
+                key: keyId,
+                amount: amountInPaise,
+                currency: currency,
+                name: "DryFruitHouse",
+                description: "Payment for Order #" + appOrderId,
+                order_id: razorpayOrderId,
+                prefill: {
+                    name: customerName || "",
+                    email: customerEmail || "",
+                    contact: customerPhone || ""
+                },
+                handler: function (response) {
+                    document.getElementById("razorpayOrderIdInput").value = response.razorpay_order_id || "";
+                    document.getElementById("razorpayPaymentIdInput").value = response.razorpay_payment_id || "";
+                    document.getElementById("razorpaySignatureInput").value = response.razorpay_signature || "";
+                    document.getElementById("razorpayVerifyForm").submit();
+                },
+                modal: {
+                    ondismiss: function () {
+                        showNotice("Checkout closed before completing payment. Your order remains unpaid; click Pay Now to try again.");
+                    }
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.on("payment.failed", function () {
+                document.getElementById("razorpayFailureForm").submit();
+            });
+            rzp.open();
+        });
+    })();
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
